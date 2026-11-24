@@ -1,19 +1,14 @@
-﻿@using Markdig
+﻿@using System.Globalization
+@using Markdig
 @using Sinaf.Me.Data.Web
 @inject IJSRuntime JS
 
 <header>
-    @if (isPervert)
-    {
-        <img src="blogs/@Blog.Id/thumbnail.png" alt="thumbnail"/>
-    }
-    else
-    {
-        <img src="blogs/@Blog.Id/thumbnail.png" alt="thumbnail" class="blur"/>
-    }
+    <PervImg src="@($"blogs/{Blog.Id}/thumbnail.png")"
+             alt="thumbnail"/>
     <div>
         <h1>@Blog.Title</h1>
-        <p>@Blog.PublishAt?.ToString("dd/MM/yyyy")</p>
+        <p>@Blog.PublishAt?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</p>
     </div>
 </header>
 <section class="blog">

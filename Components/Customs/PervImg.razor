@@ -1,6 +1,21 @@
 ﻿@inject IJSRuntime JS
 
-<img src="@Src" alt="@Alt" class="@CssClass" style="filter: blur(@(isPervert ? 0 : Pixels)px);"/>
+@if (isPervert)
+{
+    <img src="@Src" 
+         alt="@Alt" 
+         class="@CssClass" 
+         style="filter: blur(@(Pixels)px);" 
+         @oncontextmenu:preventDefault 
+         draggable="false"/>
+}
+else
+{
+    <img src="@Src" 
+         alt="@Alt" 
+         class="@CssClass"
+         style="filter: none;"/>
+}
 
 @code {
 
