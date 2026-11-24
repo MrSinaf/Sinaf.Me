@@ -79,8 +79,9 @@
 @code {
 
     [Inject] public IJSRuntime JS { get; set; } = null!;
+
+    private PervImg pervImg = null!;
     private bool isPervert;
-    private PervImg pervImg;
 
     protected override async Task OnInitializedAsync()
         => isPervert = await PervertGate.GetConfirmed(JS);
