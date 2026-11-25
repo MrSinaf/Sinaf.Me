@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Sinaf.Me.Components.Customs
 @attribute [Authorize]
+@inject IWebHostEnvironment Env;
 
 @if (notFound)
 {
@@ -26,13 +27,89 @@ else
                 @(blog.Published ? "Dépublier" : "Publier")
             </button>
         </header>
-        <section>
-            <div id="edit-area">
-                <textarea value="@blog.Content" @oninput="OnContentInput"></textarea>
-            </div>
-            <div id="show-area">
-                <BlogViewer Blog="blog"/>
-            </div>
-        </section>
+        <div>
+            <section>
+                <div id="edit-area">
+                    <textarea value="@blog.Content" @oninput="OnContentInput"></textarea>
+                </div>
+                <div id="show-area">
+                    <BlogViewer Blog="blog"/>
+                </div>
+            </section>
+            <section>
+                <label for="thumbnail-file">
+                    <img src="@Assets["/r34/placeholder.png"]"
+                         alt="thumbnail"
+                         style="cursor: pointer"/>
+                </label>
+                <InputFile id="thumbnail-file"
+                           OnChange="UploadImage"
+                           accept="image/png"
+                           style="display: none"/>
+                @foreach (var resource in resources)
+                {
+                    <div>
+                        <img src="blogs/@Id/@resource" alt="resource"/>
+                        <button @onclick="() => RemoveImage(resource)">R</button>
+                        <span>@resource</span>
+                    </div>
+                }
+            </section>
+        </div>
     </main>
+}
+
+@code {
+
+    // Techniquement ( ͡• _•), je pourrais permettre d'autre type de ressource autre que PNG.
+    private readonly List<string> resources = [];
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        var files = Directory.GetFileSystemEntries(
+            Path.Combine(Env.WebRootPath, "blogs", blog.Id.ToString())
+        );
+        
+        foreach (var file in files)
+        {
+            var name = Path.GetRelativePath(Env.WebRootPath + $"/blogs/{blog.Id}", file)
+                           .Replace("\\", "/");
+            
+            if (name != "thumbnail.png")
+                resources.Add(name);
+        }
+
+        StateHasChanged();
+    }
+
+    private void RemoveImage(string id)
+    {
+        var blogDirectory = Path.Combine(Env.WebRootPath, "blogs", blog.Id.ToString());
+        File.Delete(Path.Combine(blogDirectory, id));
+        resources.Remove($"{id}.png");
+    }
+
+    private async Task UploadImage(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file.ContentType != "image/png")
+            return;
+
+        int id;
+        do {
+            id = Random.Shared.Next(10000, 99999);
+        } while (resources.Contains($"{id}.png"));
+
+        var blogDirectory = Path.Combine(Env.WebRootPath, "blogs", blog.Id.ToString());
+        var filePath = Path.Combine(blogDirectory, $"{id}.png");
+        
+        await using var stream = file.OpenReadStream(maxAllowedSize:10_485_760); // Max 10Mo
+        await using var destinationStream = File.Create(filePath);
+        await stream.CopyToAsync(destinationStream);
+        resources.Add($"{id}.png");
+    }
+
 }

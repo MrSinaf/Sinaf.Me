@@ -17,7 +17,7 @@ public partial class Home
 	private string errorMessage = string.Empty;
 	
 	private readonly Blog blog = new () {Title = string.Empty};
-	private string thumbnailPreviewUrl = "/r34/placeholder_blog.png";
+	private string thumbnailPreviewUrl = "/r34/placeholder_img.png";
 	private IBrowserFile? selectedThumbnail;
 	
 	protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -65,7 +65,6 @@ public partial class Home
 			|| width != 128 || height != 128)
 		{
 			errorMessage = "Le thumbnail doit être une image PNG de 128x128 pixels (。_。).";
-			StateHasChanged();
 			return;
 		}
 		thumbnailPreviewUrl = $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
