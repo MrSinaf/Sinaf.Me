@@ -12,12 +12,14 @@ public partial class Edit : ComponentBase
 	private Blog? blog;
 	private bool notFound;
 	private bool isModified;
+	private string blogContent = string.Empty;
 	private CancellationTokenSource? contentDebounce;
 	
 	protected override async Task OnParametersSetAsync()
 	{
 		await using var context = new WebDbContext();
 		blog = await context.Blogs.FirstOrDefaultAsync(x => x.Id == Id);
+		blogContent = blog?.Content ?? string.Empty;
 		notFound = blog == null;
 	}
 	
@@ -27,7 +29,6 @@ public partial class Edit : ComponentBase
 		context.Update(blog!);
 		await context.SaveChangesAsync();
 		isModified = false;
-		StateHasChanged();
 	}
 	
 	private async Task OnPublishClick()
@@ -56,7 +57,6 @@ public partial class Edit : ComponentBase
 		{
 			await Task.Delay(500, contentDebounce.Token);
 			blog!.Content = args.Value?.ToString() ?? string.Empty;
-			StateHasChanged();
 		}
 		catch (TaskCanceledException) { }
 	}
